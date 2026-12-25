@@ -3,11 +3,13 @@ import 'package:http/http.dart' as http;
 import '../models/media_item.dart';
 
 class TmdbService {
-  static const String _apiKey = 'TMDB_API_KEY_BURAYA';
-  static const String _baseUrl = 'https://api.themoviedb.org/3';
+  static const String _apiKey = String.fromEnvironment(
+  'TMDB_API_KEY',
+  defaultValue: '',
+);
+static const String _baseUrl = 'https://api.themoviedb.org/3';
 
-  static bool get hasApiKey =>
-      _apiKey != 'TMDB_API_KEY_BURAYA' && _apiKey.trim().isNotEmpty;
+static bool get hasApiKey => _apiKey.trim().isNotEmpty;
 
   Future<List<MediaItem>> getTrending() async {
     if (!hasApiKey) {
