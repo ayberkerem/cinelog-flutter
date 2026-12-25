@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/watchlist_provider.dart';
 import 'screens/login_screen.dart';
+import 'screens/main_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,6 +18,14 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProxyProvider<AuthProvider, WatchlistProvider>(
+          create: (_) => WatchlistProvider(),
+          update: (_, auth, watchlist) {
+            final provider = watchlist ?? WatchlistProvider();
+            provider.syncUser(auth.currentUser);
+            return provider;
+          },
+        ),
       ],
       child: const CineLogApp(),
     ),
@@ -38,22 +48,7 @@ class CineLogApp extends StatelessWidget {
       ),
       home: Consumer<AuthProvider>(
         builder: (context, auth, _) {
-          if (auth.isLoggedIn) {
-            // Geçici test ekranı (Bir sonraki adımda MainScreen olacak)
-            return Scaffold(
-              appBar: AppBar(
-                title: Text('Hoş geldin, ${auth.currentUser}'),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.logout),
-                    onPressed: () => auth.logout(),
-                  ),
-                ],
-              ),
-              body: const Center(child: Text('Giriş başarılı! Sıradaki adım: Keşfet & Listem')),
-            );
-          }
-          return const LoginScreen();
+          return auth.isLoggedIn ? const MainScreen() : const LoginScreen();
         },
       ),
     );
